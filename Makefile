@@ -127,7 +127,13 @@ shell-db: ## Ouvre un shell dans le conteneur de base de données
 backup-db: ## Sauvegarde la base de données
 	@printf "$(BLUE)💾 Sauvegarde de la base de données...$(NC)\n"
 	@mkdir -p ./backups
-	@docker compose -f $(COMPOSE_PROD) exec -T dbmatomo mysqldump -u root -proot matomo_database > ./backups/matomo_backup_$$(date +%Y%m%d_%H%M%S).sql
+	@# mariadb-dump (mysqldump n'existe plus dans les images MariaDB 11+) ; identifiants lus dans
+	@# l'environnement du conteneur ; fichier .tmp renommé seulement si le dump réussit.
+	@file=./backups/matomo_backup_$$(date +%Y%m%d_%H%M%S).sql; \
+	docker compose -f $(COMPOSE_PROD) exec -T dbmatomo sh -c \
+		'mariadb-dump -uroot -p"$$MYSQL_ROOT_PASSWORD" --single-transaction --routines "$$MYSQL_DATABASE"' \
+		> "$$file.tmp" && mv "$$file.tmp" "$$file" \
+		|| { rm -f "$$file.tmp"; printf "$(RED)❌ Échec de la sauvegarde$(NC)\n"; exit 1; }
 	@printf "$(GREEN)✓ Sauvegarde terminée dans ./backups/$(NC)\n"
 
 restore-db: ## Restaure la base de données (usage: make restore-db FILE=backup.sql)
@@ -136,5 +142,5 @@ restore-db: ## Restaure la base de données (usage: make restore-db FILE=backup.
 		exit 1; \
 	fi
 	@printf "$(BLUE)📥 Restauration de la base de données...$(NC)\n"
-	@docker compose -f $(COMPOSE_PROD) exec -T dbmatomo mysql -u root -proot matomo_database < $(FILE)
+	@docker compose -f $(COMPOSE_PROD) exec -T dbmatomo sh -c 'mariadb -uroot -p"$$MYSQL_ROOT_PASSWORD" "$$MYSQL_DATABASE"' < $(FILE)
 	@printf "$(GREEN)✓ Restauration terminée$(NC)\n"
