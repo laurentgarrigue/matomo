@@ -131,7 +131,7 @@ backup-db: ## Sauvegarde la base de données
 	@# l'environnement du conteneur ; fichier .tmp renommé seulement si le dump réussit.
 	@file=./backups/matomo_backup_$$(date +%Y%m%d_%H%M%S).sql; \
 	docker compose -f $(COMPOSE_PROD) exec -T dbmatomo sh -c \
-		'mariadb-dump -uroot -p"$$MYSQL_ROOT_PASSWORD" --single-transaction --routines "$$MYSQL_DATABASE"' \
+		'mariadb-dump -uroot -p"$$MYSQL_ROOT_PASSWORD" --single-transaction "$$MYSQL_DATABASE"' \
 		> "$$file.tmp" && mv "$$file.tmp" "$$file" \
 		|| { rm -f "$$file.tmp"; printf "$(RED)❌ Échec de la sauvegarde$(NC)\n"; exit 1; }
 	@printf "$(GREEN)✓ Sauvegarde terminée dans ./backups/$(NC)\n"
