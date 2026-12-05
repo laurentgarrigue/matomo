@@ -1,4 +1,4 @@
-.PHONY: help init start stop clean create-networks restart rebuild logs status shell-matomo shell-db backup-db restore-db activate-bearer
+.PHONY: help init start stop clean create-networks restart rebuild logs status shell-matomo shell-db backup-db restore-db activate-bearer fix-tmp archive
 
 # Couleurs pour le terminal
 BLUE := \033[0;34m
@@ -124,6 +124,14 @@ activate-bearer: ## Active le plugin BearerTokenAuth (jeton d'API via en-tête A
 	@printf "$(BLUE)🔑 Activation du plugin BearerTokenAuth...$(NC)\n"
 	@docker compose -f $(COMPOSE_PROD) exec -u www-data matomo php console plugin:activate BearerTokenAuth
 	@printf "$(GREEN)✓ Plugin activé$(NC)\n"
+
+fix-tmp: ## Crée tmp/climulti et rend tmp/ accessible en écriture à Matomo (www-data)
+	@docker compose -f $(COMPOSE_PROD) exec matomo sh -c 'mkdir -p /var/www/html/tmp/climulti && chown -R www-data:www-data /var/www/html/tmp'
+	@printf "$(GREEN)✓ tmp/ accessible en écriture$(NC)\n"
+
+archive: ## Calcule les rapports Matomo (à planifier par cron toutes les heures)
+	@set -a; . ./$(ENV_FILE); set +a; \
+	docker compose -f $(COMPOSE_PROD) exec -T -u www-data matomo php console core:archive --url="https://$$MATOMO_DOMAIN_NAME"
 
 shell-db: ## Ouvre un shell dans le conteneur de base de données
 	@printf "$(BLUE)🐚 Ouverture du shell base de données...$(NC)\n"
