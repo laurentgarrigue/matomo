@@ -1,0 +1,15 @@
+{
+    "name": "BearerTokenAuth",
+    "description": "Accepte le jeton d'API dans l'en-tête HTTP « Authorization: Bearer <token> » (requêtes POST vers module=API) en plus du paramètre token_auth.",
+    "version": "1.0.0",
+    "theme": false,
+    "require": {
+        "matomo": ">=5.0.0-b1,<7.0.0-b1"
+    },
+    "authors": [
+        {
+            "name": "kayak-polo.info"
+        }
+    ],
+    "license": "GPL v3+"
+}
