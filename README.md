@@ -76,14 +76,11 @@ curl -X POST https://matomo.votre-domaine.com/index.php \
 
 - `make fix-tmp` : crée `tmp/climulti` et rend `tmp/` accessible en écriture (avertissement de
   *Diagnostic → Vérification du système*).
-- `make archive` : calcule les rapports. À planifier toutes les heures (`crontab -e` de l'utilisateur qui lance
-  Docker) :
+- `make archive` : calcule les rapports **à la demande** (lancement manuel, en `www-data`). L'archivage horaire est
+  planifié par le dépôt `vps-manager` (`make install-cron-matomo`, journal `/data/logs/cron/matomo-archive.log`) :
+  ne pas ajouter de seconde tâche cron ici.
 
-  ```
-  5 * * * * cd /data/matomo && make archive >> /data/matomo/tmp/logs/archive.log 2>&1
-  ```
-
-  Puis, dans *Administration → Système → Paramètres généraux → Archivage*, régler « Archiver les rapports lorsqu'ils
+  Avec cette tâche en place, dans *Administration → Système → Paramètres généraux → Archivage*, régler « Archiver les rapports lorsqu'ils
   sont consultés depuis le navigateur » sur **Non**.
 - **E-mails** : l'image Matomo n'a pas de `sendmail`. Configurer le SMTP dans *Paramètres généraux → Serveur de
   messagerie* avec le compte Hostinger de `/etc/msmtprc` (hôte, port, SSL, identifiant, mot de passe), et une adresse

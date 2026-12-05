@@ -129,7 +129,7 @@ fix-tmp: ## Crée tmp/climulti et rend tmp/ accessible en écriture à Matomo (w
 	@docker compose -f $(COMPOSE_PROD) exec matomo sh -c 'mkdir -p /var/www/html/tmp/climulti && chown -R www-data:www-data /var/www/html/tmp'
 	@printf "$(GREEN)✓ tmp/ accessible en écriture$(NC)\n"
 
-archive: ## Calcule les rapports Matomo (à planifier par cron toutes les heures)
+archive: ## Calcule les rapports Matomo à la demande (le cron horaire est dans vps-manager)
 	@set -a; . ./$(ENV_FILE); set +a; \
 	docker compose -f $(COMPOSE_PROD) exec -T -u www-data matomo php console core:archive --url="https://$$MATOMO_DOMAIN_NAME"
 
