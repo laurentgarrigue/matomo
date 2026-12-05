@@ -6,6 +6,7 @@ misc/*
 !misc/.gitkeep
 plugins/*
 !plugins/.gitkeep
+!plugins/BearerTokenAuth/
 tmp/*
 !tmp/.gitkeep
 db/*

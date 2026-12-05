@@ -51,6 +51,27 @@ Matomo sera accessible sur `https://matomo.votre-domaine.com`
 
 - `make clean` - Arrete et supprime conteneurs + volumes
 
+## Plugin BearerTokenAuth
+
+Le dossier `plugins/BearerTokenAuth/` (versionné) permet d'envoyer le jeton d'API
+dans l'en-tête `Authorization: Bearer <token>` au lieu du paramètre `token_auth`.
+Il ne s'applique qu'aux requêtes POST vers `module=API` et ne remplace jamais un
+`token_auth` déjà présent. Le jeton garde les droits de son utilisateur.
+
+Activation (une fois, après déploiement) :
+
+```bash
+make activate-bearer
+```
+
+Test :
+
+```bash
+curl -X POST https://matomo.votre-domaine.com/index.php \
+  -H "Authorization: Bearer <token>" \
+  -d module=API -d method=API.getMatomoVersion -d format=JSON
+```
+
 ## Structure du projet
 
 ```

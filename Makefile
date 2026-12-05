@@ -1,4 +1,4 @@
-.PHONY: help init start stop clean create-networks restart rebuild logs status shell-matomo shell-db backup-db restore-db
+.PHONY: help init start stop clean create-networks restart rebuild logs status shell-matomo shell-db backup-db restore-db activate-bearer
 
 # Couleurs pour le terminal
 BLUE := \033[0;34m
@@ -119,6 +119,11 @@ status: ## Affiche le statut des conteneurs
 shell-matomo: ## Ouvre un shell dans le conteneur Matomo
 	@printf "$(BLUE)🐚 Ouverture du shell Matomo...$(NC)\n"
 	@docker compose -f $(COMPOSE_PROD) exec matomo bash
+
+activate-bearer: ## Active le plugin BearerTokenAuth (jeton d'API via en-tête Authorization: Bearer)
+	@printf "$(BLUE)🔑 Activation du plugin BearerTokenAuth...$(NC)\n"
+	@docker compose -f $(COMPOSE_PROD) exec -u www-data matomo php console plugin:activate BearerTokenAuth
+	@printf "$(GREEN)✓ Plugin activé$(NC)\n"
 
 shell-db: ## Ouvre un shell dans le conteneur de base de données
 	@printf "$(BLUE)🐚 Ouverture du shell base de données...$(NC)\n"
